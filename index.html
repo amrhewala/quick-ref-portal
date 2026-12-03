@@ -91,7 +91,13 @@ html[data-theme="dark"] #reset{color:#5eead4}
 .b-مراكز-متخصصة,.b-عيادات-متخصصة{background:linear-gradient(135deg,#ea580c,#fb923c)}
 .b-بصريات{background:linear-gradient(135deg,#0d9488,#2dd4bf)}
 .b-علاج-طبيعي{background:linear-gradient(135deg,#0891b2,#22d3ee)}
+.b-أسنان{background:linear-gradient(135deg,#db2777,#f472b6)}
+.b-مجمعات-عيادات{background:linear-gradient(135deg,#ea580c,#fb923c)}
+.b-أشعة-وتحاليل{background:linear-gradient(135deg,#2563eb,#a78bfa)}
+.b-أجهزة-طبية{background:linear-gradient(135deg,#475569,#94a3b8)}
 .b-x{background:linear-gradient(135deg,#64748b,#94a3b8)}
+.c-inactive{display:inline-block; margin:2px 0 4px; font-size:11.5px; font-weight:800; color:#b45309; background:rgba(245,158,11,.12); border:1px solid rgba(245,158,11,.4); border-radius:999px; padding:3px 11px}
+html[data-theme="dark"] .c-inactive{color:#fbbf24}
 .c-spec{font-size:13px; color:var(--p1); margin-top:3px; font-weight:700}
 html[data-theme="dark"] .c-spec{color:#5eead4}
 .c-addr{font-size:13.5px; color:var(--mut); margin-top:9px; line-height:1.7}
@@ -246,7 +252,7 @@ const NETKEY = "emp";
 const NET_LABEL = "علاج العاملين";
 const REPORT_POST = "https://docs.google.com/forms/d/e/1FAIpQLSew_4ax-EBuddj_vd6neyozWBXq8SCMaVlWIYDsWJX_QosFdA/formResponse";
 const REPORT_ENTRIES = { net: "entry.372650945", prov: "entry.216292438", gov: "entry.1628181888", area: "entry.612835365", status: "entry.1848509314", name: "entry.621753444", code: "entry.129819950", note: "entry.1525534270" };
-const COMPANY_DEFAULT = "الشبكة الطبية المعتمدة";
+const COMPANY_DEFAULT = "Nextcare";
 const GOV_MAP = {"القاهرة": "القاهرة", "القاهره": "القاهرة", "الجيزة": "الجيزة", "الجيزه": "الجيزة", "الاسكندرية": "الإسكندرية", "الإسكندرية": "الإسكندرية", "الاسكندريه": "الإسكندرية", "اسيوط": "أسيوط", "أسيوط": "أسيوط", "بنى سويف": "بني سويف", "بني سويف": "بني سويف", "البحيرة": "البحيرة", "البحيره": "البحيرة", "البحر الاحمر": "البحر الأحمر", "البحر الأحمر": "البحر الأحمر", "الغردقة": "البحر الأحمر", "شمال سينا": "شمال سيناء", "شمال سيناء": "شمال سيناء", "شمال شيناء": "شمال سيناء", "جنوب سينا": "جنوب سيناء", "جنوب سيناء": "جنوب سيناء", "الاسماعيلية": "الإسماعيلية", "الاسماعلية": "الإسماعيلية", "الوادى الجديد": "الوادي الجديد", "الوادي الجديد": "الوادي الجديد", "كفر الشيخ": "كفر الشيخ", "كفرالشيخ": "كفر الشيخ", "الاقصر": "الأقصر", "الأقصر": "الأقصر", "القيوم": "الفيوم", "الفيوم": "الفيوم", "مطروح": "مرسى مطروح", "مرسى مطروح": "مرسى مطروح", "الساحل الشمالي": "مرسى مطروح", "المنصورة": "الدقهلية", "قليوبية": "القليوبية", "السويس": "السويس", "الشرقية": "الشرقية", "القليوبية": "القليوبية", "المنوفية": "المنوفية", "الغربية": "الغربية", "الدقهلية": "الدقهلية", "سوهاج": "سوهاج", "المنيا": "المنيا", "دمياط": "دمياط", "قنا": "قنا", "بورسعيد": "بورسعيد", "اسوان": "أسوان"};
 const TYPE_MAP = {"مستشفيات": "مستشفيات", "مستشفى": "مستشفيات", "تحاليل": "معامل تحاليل", "معامل تحاليل": "معامل تحاليل", "مراكز متخصصة": "مراكز متخصصة", "مركز متخصص": "مراكز متخصصة", "عيادات متخصصة": "عيادات متخصصة", "عيادات تخصصية": "عيادات متخصصة", "صيدليات": "صيدليات", "اطباء": "أطباء", "اشعة": "أشعة", "مراكز اشعة": "أشعة", "بصريات": "بصريات", "علاج طبيعي": "علاج طبيعي", "رمد": "رمد"};
 let DATA = [];
@@ -263,7 +269,7 @@ function normalizeRows(rows){
     const gov = GOV_MAP[r[5]] || r[5] || '';
     const typ = TYPE_MAP[r[2]] || r[2] || '';
     const nums = (r[4].match(/\d{5,}/g)) || [];
-    out.push({n:r[0]||'', s:r[1]||'', t:typ, a:r[3]||'', p:r[4]||'', pn:nums, g:gov, r:r[6]||''});
+    out.push({n:r[0]||'', s:r[1]||'', t:typ, a:r[3]||'', p:r[4]||'', pn:nums, g:gov, r:r[6]||'', st:(r[7]||'') ? 'غير مفعّل بعد' : ''});
   });
   return out;
 }
@@ -333,7 +339,7 @@ const norm = s => (s||'')
 function startApp(){
 DATA.forEach(d=>{ d._x = norm(d.n+' '+d.s+' '+d.t+' '+d.a+' '+d.g+' '+d.r+' '+d.p); });
 
-const TYPE_ORDER = ['مستشفيات','مراكز متخصصة','عيادات متخصصة','أطباء','معامل تحاليل','أشعة','صيدليات','بصريات','علاج طبيعي','رمد'];
+const TYPE_ORDER = ['مستشفيات','مراكز متخصصة','مجمعات عيادات','أطباء','معامل تحاليل','أشعة','أشعة وتحاليل','صيدليات','أسنان','بصريات','علاج طبيعي','أجهزة طبية'];
 const uniq = arr => [...new Set(arr)];
 const arSort = (a,b)=>a.localeCompare(b,'ar');
 const typeRank = t => { const i = TYPE_ORDER.indexOf(t); return i<0 ? 99 : i; };
@@ -443,6 +449,7 @@ function card(d, i){
   let h = '<div class="c-top"><div class="c-name">'+esc(d.n)+'</div>';
   if(d.t) h += '<span class="badge '+badgeClass(d.t)+'">'+esc(d.t)+'</span>';
   h += '</div>';
+  if(d.st) h += '<div class="c-inactive">'+esc(d.st)+'</div>';
   const ns=norm(d.s), nt=norm(d.t);
   if(d.s && ns!==nt && !(ns&&nt&&(ns.includes(nt)||nt.includes(ns))) && ns!==norm(d.n)) h += '<div class="c-spec">'+esc(d.s)+'</div>';
   const rc = REPORTS[norm(d.n)+'||'+norm(d.g)];
