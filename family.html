@@ -134,7 +134,27 @@ html[data-theme="dark"] .credit{color:#c4b5fd}
 #rptHead{display:flex; align-items:center; justify-content:space-between; padding:11px 16px; border-bottom:1px solid var(--line); font-weight:800; font-size:14.5px; color:var(--ink)}
 #rptClose{border:none; background:var(--line); color:var(--mut); width:30px; height:30px; border-radius:50%; font-size:14px; cursor:pointer; font-family:inherit; transition:transform .15s}
 #rptClose:hover{transform:scale(1.1)}
-#rptFrame{flex:1; border:none; width:100%; background:#fff}
+#rptForm{flex:1; overflow-y:auto; padding:18px; display:flex; flex-direction:column; gap:13px; background:var(--bg)}
+.rf-field{display:flex; flex-direction:column; gap:6px}
+.rf-label{font-size:13px; font-weight:800; color:var(--ink)}
+.rf-label .req{color:#dc2626}
+.rf-static{background:var(--card); border:1.5px solid var(--line); border-radius:12px; padding:10px 14px; font-size:14px; color:var(--mut); font-weight:700}
+.rf-geo2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.rf-input{background:var(--card); border:1.5px solid var(--line); border-radius:12px; padding:10px 14px; font-size:14px; font-family:inherit; color:var(--ink); transition:border-color .2s; resize:vertical}
+.rf-input:focus{outline:none; border-color:var(--p2)}
+.rf-choices{display:flex; flex-direction:column; gap:8px}
+.rf-choice{display:flex; align-items:center; gap:10px; background:var(--card); border:1.5px solid var(--line); border-radius:12px; padding:11px 14px; cursor:pointer; font-size:14px; font-weight:700; color:var(--ink); transition:all .2s}
+.rf-choice input{accent-color:var(--p2); width:17px; height:17px; flex-shrink:0}
+.rf-choice:has(input:checked){border-color:var(--p2); background:color-mix(in srgb, var(--p2) 7%, transparent)}
+.rf-err{font-size:12.5px; color:#dc2626; font-weight:800; display:none; background:rgba(220,38,38,.07); border:1px solid rgba(220,38,38,.25); border-radius:10px; padding:8px 12px}
+#rptSubmit{border:none; background:linear-gradient(135deg,var(--p1),var(--p2)); color:#fff; font-family:inherit; font-size:15px; font-weight:800; border-radius:14px; padding:13px; cursor:pointer; margin-top:2px; transition:opacity .2s}
+#rptSubmit:disabled{opacity:.6; cursor:default}
+#rptDone{display:none; flex:1; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:30px; text-align:center; background:var(--bg)}
+#rptDone .ok{width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg,var(--p1),var(--p2)); display:flex; align-items:center; justify-content:center; animation:pop .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{transform:scale(.4); opacity:0}to{transform:scale(1); opacity:1}}
+#rptDone .t1{font-size:17px; font-weight:900; color:var(--ink)}
+#rptDone .t2{font-size:13.5px; color:var(--mut); font-weight:700; line-height:1.9}
+#rptDoneClose{border:1.5px solid var(--line); background:var(--card); color:var(--ink); font-family:inherit; font-size:14px; font-weight:800; border-radius:12px; padding:10px 30px; cursor:pointer}
 @media(min-width:700px){ #rptOverlay{align-items:center} #rptBox{border-radius:22px; height:84vh} }
 @keyframes slideUp{from{transform:translateY(46px); opacity:.5}to{transform:none; opacity:1}}
 
@@ -187,7 +207,32 @@ html[data-theme="dark"] .credit{color:#c4b5fd}
 <div id="rptOverlay">
   <div id="rptBox">
     <div id="rptHead"><span>الإبلاغ عن حالة تعاقد مقدم خدمة</span><button id="rptClose" title="إغلاق">✕</button></div>
-    <iframe id="rptFrame" title="نموذج الإبلاغ"></iframe>
+    <form id="rptForm" novalidate>
+      <div class="rf-field"><span class="rf-label">الشبكة</span><div class="rf-static" id="rfNet"></div></div>
+      <div class="rf-field"><span class="rf-label">مقدم الخدمة</span><div class="rf-static" id="rfProv"></div></div>
+      <div class="rf-geo2">
+        <div class="rf-field"><span class="rf-label">المحافظة</span><div class="rf-static" id="rfGov"></div></div>
+        <div class="rf-field"><span class="rf-label">المنطقة</span><div class="rf-static" id="rfArea"></div></div>
+      </div>
+      <div class="rf-field"><span class="rf-label">حالة التعاقد <span class="req">*</span></span>
+        <div class="rf-choices">
+          <label class="rf-choice"><input type="radio" name="rstatus" value="غير متعاقد"><span>غير متعاقد</span></label>
+          <label class="rf-choice"><input type="radio" name="rstatus" value="أنهى التعاقد"><span>أنهى التعاقد</span></label>
+          <label class="rf-choice"><input type="radio" name="rstatus" value="علّق التعاقد"><span>علّق التعاقد</span></label>
+        </div>
+      </div>
+      <div class="rf-field"><label class="rf-label" for="rfName">اسم الزميل <span class="req">*</span></label><input class="rf-input" id="rfName" type="text" autocomplete="name" placeholder="اكتب اسمك"></div>
+      <div class="rf-field"><label class="rf-label" for="rfCode">كود الزميل <span class="req">*</span></label><input class="rf-input" id="rfCode" type="text" inputmode="numeric" placeholder="اكتب كودك"></div>
+      <div class="rf-field"><label class="rf-label" for="rfNote">ملاحظة (اختياري)</label><textarea class="rf-input" id="rfNote" rows="3" placeholder="أي تفاصيل إضافية"></textarea></div>
+      <div class="rf-err" id="rfErr"></div>
+      <button id="rptSubmit" type="submit">إرسال البلاغ</button>
+    </form>
+    <div id="rptDone">
+      <div class="ok"><svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="t1">تم إرسال البلاغ</div>
+      <div class="t2">وصل بلاغك لإدارة الشبكة، شكرًا لتعاونك.</div>
+      <button id="rptDoneClose" type="button">إغلاق</button>
+    </div>
   </div>
 </div>
 <footer>
@@ -199,15 +244,8 @@ html[data-theme="dark"] .credit{color:#c4b5fd}
 const EXEC_URL = "https://script.google.com/macros/s/AKfycbxVYv2ngypwn0YKfDlMmjSP3FBWP5G-rMvUCqawhOUlwtRmyEKVDVm60nr9Ax_CRLeQ/exec";
 const NETKEY = "fam";
 const NET_LABEL = "العلاج الأسري";
-const REPORT_BASE = "https://docs.google.com/forms/d/e/1FAIpQLSew_4ax-EBuddj_vd6neyozWBXq8SCMaVlWIYDsWJX_QosFdA/viewform?usp=pp_url";
-const REPORT_ENTRIES = { net: "entry.372650945", prov: "entry.216292438", gov: "entry.1628181888", area: "entry.612835365" };
-function reportUrl(d){
-  return REPORT_BASE +
-    '&' + REPORT_ENTRIES.net + '=' + encodeURIComponent(NET_LABEL) +
-    '&' + REPORT_ENTRIES.prov + '=' + encodeURIComponent(d.n || '') +
-    '&' + REPORT_ENTRIES.gov + '=' + encodeURIComponent(d.g || '') +
-    '&' + REPORT_ENTRIES.area + '=' + encodeURIComponent(d.r || '');
-}
+const REPORT_POST = "https://docs.google.com/forms/d/e/1FAIpQLSew_4ax-EBuddj_vd6neyozWBXq8SCMaVlWIYDsWJX_QosFdA/formResponse";
+const REPORT_ENTRIES = { net: "entry.372650945", prov: "entry.216292438", gov: "entry.1628181888", area: "entry.612835365", status: "entry.1848509314", name: "entry.621753444", code: "entry.129819950", note: "entry.1525534270" };
 const COMPANY_DEFAULT = "الشبكة الطبية المعتمدة";
 const GOV_MAP = {"القاهرة": "القاهرة", "القاهره": "القاهرة", "الجيزة": "الجيزة", "الجيزه": "الجيزة", "الاسكندرية": "الإسكندرية", "الإسكندرية": "الإسكندرية", "الاسكندريه": "الإسكندرية", "اسيوط": "أسيوط", "أسيوط": "أسيوط", "بنى سويف": "بني سويف", "بني سويف": "بني سويف", "البحيرة": "البحيرة", "البحيره": "البحيرة", "البحر الاحمر": "البحر الأحمر", "البحر الأحمر": "البحر الأحمر", "الغردقة": "البحر الأحمر", "شمال سينا": "شمال سيناء", "شمال سيناء": "شمال سيناء", "شمال شيناء": "شمال سيناء", "جنوب سينا": "جنوب سيناء", "جنوب سيناء": "جنوب سيناء", "الاسماعيلية": "الإسماعيلية", "الاسماعلية": "الإسماعيلية", "الوادى الجديد": "الوادي الجديد", "الوادي الجديد": "الوادي الجديد", "كفر الشيخ": "كفر الشيخ", "كفرالشيخ": "كفر الشيخ", "الاقصر": "الأقصر", "الأقصر": "الأقصر", "القيوم": "الفيوم", "الفيوم": "الفيوم", "مطروح": "مرسى مطروح", "مرسى مطروح": "مرسى مطروح", "الساحل الشمالي": "مرسى مطروح", "المنصورة": "الدقهلية", "قليوبية": "القليوبية", "السويس": "السويس", "الشرقية": "الشرقية", "القليوبية": "القليوبية", "المنوفية": "المنوفية", "الغربية": "الغربية", "الدقهلية": "الدقهلية", "سوهاج": "سوهاج", "المنيا": "المنيا", "دمياط": "دمياط", "قنا": "قنا", "بورسعيد": "بورسعيد", "اسوان": "أسوان"};
 const TYPE_MAP = {"مستشفيات": "مستشفيات", "مستشفى": "مستشفيات", "تحاليل": "معامل تحاليل", "معامل تحاليل": "معامل تحاليل", "مراكز متخصصة": "مراكز متخصصة", "مركز متخصص": "مراكز متخصصة", "عيادات متخصصة": "عيادات متخصصة", "عيادات تخصصية": "عيادات متخصصة", "صيدليات": "صيدليات", "اطباء": "أطباء", "اشعة": "أشعة", "مراكز اشعة": "أشعة", "بصريات": "بصريات", "علاج طبيعي": "علاج طبيعي", "رمد": "رمد"};
@@ -229,15 +267,23 @@ function normalizeRows(rows){
   });
   return out;
 }
+let rptData = null;
 function openReport(d){
-  const f = $('rptFrame');
-  f.src = reportUrl(d) + '&embedded=true';
+  rptData = d;
+  $('rptForm').reset();
+  $('rfNet').textContent = NET_LABEL;
+  $('rfProv').textContent = d.n || '';
+  $('rfGov').textContent = d.g || '—';
+  $('rfArea').textContent = d.r || '—';
+  $('rfErr').style.display = 'none';
+  $('rptDone').style.display = 'none';
+  $('rptForm').style.display = 'flex';
+  const btn = $('rptSubmit'); btn.disabled = false; btn.textContent = 'إرسال البلاغ';
   $('rptOverlay').classList.add('open');
   document.body.style.overflow = 'hidden';
 }
 function closeReport(){
   $('rptOverlay').classList.remove('open');
-  $('rptFrame').src = '';
   document.body.style.overflow = '';
 }
 
@@ -456,6 +502,27 @@ render(true);
 }
 $('retry').onclick=loadData;
 $('rptClose').onclick = closeReport;
+$('rptDoneClose').onclick = closeReport;
+$('rptForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const st = document.querySelector('input[name="rstatus"]:checked');
+  const nm = $('rfName').value.trim(), cd = $('rfCode').value.trim(), err = $('rfErr');
+  if(!st || !nm || !cd){ err.textContent = 'من فضلك أكمل الحقول المطلوبة: حالة التعاقد، اسم الزميل، كود الزميل.'; err.style.display = 'block'; return; }
+  err.style.display = 'none';
+  const btn = $('rptSubmit'); btn.disabled = true; btn.textContent = 'جاري الإرسال…';
+  const body = new URLSearchParams();
+  body.append(REPORT_ENTRIES.net, NET_LABEL);
+  body.append(REPORT_ENTRIES.prov, (rptData && rptData.n) || '');
+  body.append(REPORT_ENTRIES.gov, (rptData && rptData.g) || '');
+  body.append(REPORT_ENTRIES.area, (rptData && rptData.r) || '');
+  body.append(REPORT_ENTRIES.status, st.value);
+  body.append(REPORT_ENTRIES.name, nm);
+  body.append(REPORT_ENTRIES.code, cd);
+  body.append(REPORT_ENTRIES.note, $('rfNote').value.trim());
+  fetch(REPORT_POST, {method:'POST', mode:'no-cors', body: body.toString(), headers:{'Content-Type':'application/x-www-form-urlencoded'}})
+    .then(()=>{ $('rptForm').style.display = 'none'; $('rptDone').style.display = 'flex'; })
+    .catch(()=>{ err.textContent = 'تعذر الإرسال، تحقق من الاتصال بالإنترنت وحاول مرة أخرى.'; err.style.display = 'block'; btn.disabled = false; btn.textContent = 'إرسال البلاغ'; });
+});
 $('rptOverlay').addEventListener('click', e=>{ if(e.target.id==='rptOverlay') closeReport(); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeReport(); });
 loadData();
