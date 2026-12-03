@@ -244,16 +244,31 @@ mkChip('الكل','');
 types.forEach(t=>mkChip(t,t));
 
 const subchipsEl = $('subchips'), subrow = $('subrow');
-function refreshSub(){
+function baseFiltered(){
+  const q = norm($('q').value.trim());
+  const parts = q.split(/\s+/).filter(Boolean);
+  const g = $('fgov').value, t = $('ftype').value, r = $('farea').value;
+  return DATA.filter(d =>
+    parts.every(p => d._x.includes(p)) &&
+    (!g || d.g===g) &&
+    (!t || d.t===t) &&
+    (!r || d.r===r)
+  );
+}
+function refreshSub(keep){
+  const prev = keep ? subSpec : '';
   subSpec = '';
   subchipsEl.innerHTML='';
   const t = $('ftype').value;
   if(!t){ subrow.style.display='none'; return; }
+  const pool = baseFiltered();
   const seen = new Map();
-  DATA.forEach(d=>{ if(d.t===t && d.s){ const k=norm(d.s); const e=seen.get(k)||{s:d.s,n:0}; e.n++; seen.set(k,e); } });
-  const specs = [...seen.values()];
+  pool.forEach(d=>{ if(d.s){ const k=norm(d.s); if(!seen.has(k)) seen.set(k, d.s); } });
+  let specs = [...seen.values()].map(s => { const k=norm(s); return {s, n: pool.reduce((c,d)=> c + (d._x.includes(k) ? 1 : 0), 0)}; });
+  specs = specs.filter(e => e.n > 0);
   if(specs.length < 2){ subrow.style.display='none'; return; }
   specs.sort((a,b)=> b.n-a.n || arSort(a.s,b.s));
+  if(prev && specs.some(e=>e.s===prev)) subSpec = prev;
   subrow.style.display='flex';
   const mk = (label,val)=>{ const b=document.createElement('button'); b.className='chip'+(val===subSpec?' on':''); b.textContent=label; b.onclick=()=>{ subSpec=val; [...subchipsEl.children].forEach(c=>c.classList.toggle('on', c===b)); render(true); }; subchipsEl.appendChild(b); };
   mk('الكل','');
@@ -300,16 +315,8 @@ function card(d, i){
 }
 
 function applyFilter(){
-  const q = norm($('q').value.trim());
-  const parts = q.split(/\s+/).filter(Boolean);
-  const g = $('fgov').value, t = $('ftype').value, r = $('farea').value;
-  filtered = DATA.filter(d =>
-    parts.every(p => d._x.includes(p)) &&
-    (!g || d.g===g) &&
-    (!t || d.t===t) &&
-    (!r || d.r===r) &&
-    (!subSpec || d.s===subSpec)
-  );
+  const sp = norm(subSpec);
+  filtered = baseFiltered().filter(d => !sp || d._x.includes(sp));
 }
 function render(reset){
   if(reset){ applyFilter(); shown = PAGE; }
@@ -324,11 +331,11 @@ function render(reset){
   [...chipsEl.children].forEach((c,i)=>{ c.classList.toggle('on', (i===0 && !$('ftype').value) || c.textContent===$('ftype').value); });
 }
 
-$('q').addEventListener('input', ()=>render(true));
-$('fgov').addEventListener('change', ()=>{ refreshAreas(); render(true); });
-$('farea').addEventListener('change', ()=>render(true));
+$('q').addEventListener('input', ()=>{ refreshSub(true); render(true); });
+$('fgov').addEventListener('change', ()=>{ refreshAreas(); refreshSub(true); render(true); });
+$('farea').addEventListener('change', ()=>{ refreshSub(true); render(true); });
 $('ftype').addEventListener('change', ()=>{ refreshSub(); render(true); });
-$('clearq').onclick = ()=>{ $('q').value=''; render(true); $('q').focus(); };
+$('clearq').onclick = ()=>{ $('q').value=''; refreshSub(true); render(true); $('q').focus(); };
 $('reset').onclick = ()=>{ $('q').value=''; $('fgov').value=''; refreshAreas(); $('farea').value=''; $('ftype').value=''; refreshSub(); render(true); };
 $('more').onclick = ()=>{ shown += PAGE; render(false); };
 
