@@ -67,6 +67,9 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:0
 .chip{white-space:nowrap; border:1.5px solid var(--line); background:var(--chipbg); color:var(--mut); border-radius:999px; padding:7px 15px; font-size:13px; cursor:pointer; font-family:inherit;
   transition:all .22s cubic-bezier(.2,.8,.2,1)}
 .chip:hover{border-color:var(--p2); color:var(--p1); transform:translateY(-2px)}
+.chip:disabled{opacity:.42; cursor:not-allowed; filter:grayscale(.5)}
+.chip:disabled:hover{border-color:var(--line); color:var(--mut); transform:none}
+.filters select option:disabled{color:#b3b3b3}
 .chip.on{background:linear-gradient(135deg,var(--p1),var(--p2)); border-color:transparent; color:#fff; font-weight:700; box-shadow:0 6px 14px rgba(109,40,217,.18); transform:translateY(-1px)}
 .meta{display:flex; justify-content:space-between; align-items:center; margin:15px 4px 10px; font-size:13px; color:var(--mut)}
 #count b{color:var(--p1)} html[data-theme="dark"] #count b{color:#c4b5fd}
@@ -239,7 +242,7 @@ govs.forEach(g=>{ const o=document.createElement('option'); o.value=g; o.textCon
 types.forEach(t=>{ const o=document.createElement('option'); o.value=t; o.textContent=t; $('ftype').appendChild(o); });
 
 const chipsEl = $('chips');
-const mkChip = (label,val)=>{ const b=document.createElement('button'); b.className='chip'; b.textContent=label; b.onclick=()=>{ setType(val); }; chipsEl.appendChild(b); };
+const mkChip = (label,val)=>{ const b=document.createElement('button'); b.className='chip'; b.textContent=label; b.dataset.val=val; b.onclick=()=>{ if(!b.disabled) setType(val); }; chipsEl.appendChild(b); };
 mkChip('الكل','');
 types.forEach(t=>mkChip(t,t));
 
@@ -255,6 +258,31 @@ function baseFiltered(){
     (!r || d.r===r)
   );
 }
+function poolFor(skip){
+  skip = skip || {};
+  const q = norm($('q').value.trim());
+  const parts = q.split(/\s+/).filter(Boolean);
+  const g = $('fgov').value, t = $('ftype').value, r = $('farea').value;
+  return DATA.filter(d =>
+    (skip.q || parts.every(p => d._x.includes(p))) &&
+    (skip.g || !g || d.g===g) &&
+    (skip.t || !t || d.t===t) &&
+    (skip.r || !r || d.r===r)
+  );
+}
+function updateAvailability(){
+  const cg = {}; poolFor({g:1,t:1,r:1}).forEach(d=>{ cg[d.g]=(cg[d.g]||0)+1; });
+  [...$('fgov').options].forEach(o=>{ if(o.value) o.disabled = !cg[o.value]; });
+  if($('fgov').value && !cg[$('fgov').value]) $('fgov').value = '';
+  refreshAreas();
+  const cr = {}; poolFor({t:1,r:1}).forEach(d=>{ cr[d.r]=(cr[d.r]||0)+1; });
+  [...$('farea').options].forEach(o=>{ if(o.value) o.disabled = !cr[o.value]; });
+  if($('farea').value && !cr[$('farea').value]) $('farea').value = '';
+  const ct = {}; poolFor({t:1}).forEach(d=>{ ct[d.t]=(ct[d.t]||0)+1; });
+  [...$('ftype').options].forEach(o=>{ if(o.value) o.disabled = !ct[o.value]; });
+  if($('ftype').value && !ct[$('ftype').value]) $('ftype').value = '';
+  [...chipsEl.children].forEach(c=>{ const v = c.dataset.val || ''; c.disabled = !!(v && !ct[v]); });
+}
 function refreshSub(keep){
   const prev = keep ? subSpec : '';
   subSpec = '';
@@ -262,19 +290,19 @@ function refreshSub(keep){
   const t = $('ftype').value;
   if(!t){ subrow.style.display='none'; return; }
   const pool = baseFiltered();
+  const uni = poolFor({q:1});
   const seen = new Map();
-  pool.forEach(d=>{ if(d.s){ const k=norm(d.s); if(!seen.has(k)) seen.set(k, d.s); } });
+  uni.forEach(d=>{ if(d.s){ const k=norm(d.s); if(!seen.has(k)) seen.set(k, d.s); } });
   let specs = [...seen.values()].map(s => { const k=norm(s); return {s, n: pool.reduce((c,d)=> c + (d._x.includes(k) ? 1 : 0), 0)}; });
-  specs = specs.filter(e => e.n > 0);
   if(specs.length < 2){ subrow.style.display='none'; return; }
   specs.sort((a,b)=> b.n-a.n || arSort(a.s,b.s));
-  if(prev && specs.some(e=>e.s===prev)) subSpec = prev;
+  if(prev && specs.some(e=>e.s===prev && e.n>0)) subSpec = prev;
   subrow.style.display='flex';
-  const mk = (label,val)=>{ const b=document.createElement('button'); b.className='chip'+(val===subSpec?' on':''); b.textContent=label; b.onclick=()=>{ subSpec=val; [...subchipsEl.children].forEach(c=>c.classList.toggle('on', c===b)); render(true); }; subchipsEl.appendChild(b); };
-  mk('الكل','');
-  specs.forEach(e=>mk(e.s+' ('+e.n.toLocaleString('ar-EG')+')', e.s));
+  const mk = (label,val,dis)=>{ const b=document.createElement('button'); b.className='chip'+(val===subSpec?' on':''); b.textContent=label; b.disabled=!!dis; if(!dis) b.onclick=()=>{ subSpec=val; render(true,true); }; subchipsEl.appendChild(b); };
+  mk('الكل','',false);
+  specs.forEach(e=>mk(e.s+' ('+e.n.toLocaleString('ar-EG')+')', e.s, e.n===0));
 }
-function setType(v){ $('ftype').value=v; refreshSub(); render(true); }
+function setType(v){ $('ftype').value=v; render(true); }
 
 function refreshAreas(){
   const g = $('fgov').value;
@@ -318,8 +346,8 @@ function applyFilter(){
   const sp = norm(subSpec);
   filtered = baseFiltered().filter(d => !sp || d._x.includes(sp));
 }
-function render(reset){
-  if(reset){ applyFilter(); shown = PAGE; }
+function render(reset, keepSub){
+  if(reset){ updateAvailability(); refreshSub(!!keepSub); applyFilter(); shown = PAGE; }
   const list = $('list'); list.innerHTML='';
   filtered.slice(0,shown).forEach((d,i)=>list.appendChild(card(d,i)));
   $('empty').style.display = filtered.length ? 'none':'block';
@@ -328,15 +356,15 @@ function render(reset){
   const active = $('q').value.trim() || $('fgov').value || $('ftype').value || $('farea').value || subSpec;
   $('reset').style.display = active ? 'inline':'none';
   $('clearq').style.display = $('q').value ? 'block':'none';
-  [...chipsEl.children].forEach((c,i)=>{ c.classList.toggle('on', (i===0 && !$('ftype').value) || c.textContent===$('ftype').value); });
+  [...chipsEl.children].forEach(c=>{ c.classList.toggle('on', (c.dataset.val||'')===$('ftype').value); });
 }
 
-$('q').addEventListener('input', ()=>{ refreshSub(true); render(true); });
-$('fgov').addEventListener('change', ()=>{ refreshAreas(); refreshSub(true); render(true); });
-$('farea').addEventListener('change', ()=>{ refreshSub(true); render(true); });
-$('ftype').addEventListener('change', ()=>{ refreshSub(); render(true); });
-$('clearq').onclick = ()=>{ $('q').value=''; refreshSub(true); render(true); $('q').focus(); };
-$('reset').onclick = ()=>{ $('q').value=''; $('fgov').value=''; refreshAreas(); $('farea').value=''; $('ftype').value=''; refreshSub(); render(true); };
+$('q').addEventListener('input', ()=>render(true,true));
+$('fgov').addEventListener('change', ()=>render(true,true));
+$('farea').addEventListener('change', ()=>render(true,true));
+$('ftype').addEventListener('change', ()=>render(true));
+$('clearq').onclick = ()=>{ $('q').value=''; render(true,true); $('q').focus(); };
+$('reset').onclick = ()=>{ $('q').value=''; $('fgov').value=''; $('farea').value=''; $('ftype').value=''; render(true); };
 $('more').onclick = ()=>{ shown += PAGE; render(false); };
 
 const sunSvg = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.4" stroke="#fff" stroke-width="2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -354,7 +382,6 @@ $('themeBtn').onclick = ()=> setTheme(document.documentElement.getAttribute('dat
 $('coHero').textContent = COMPANY;
 $('coFoot').textContent = COMPANY;
 $('fstats').textContent = 'إجمالي مقدمي الخدمة: '+DATA.length.toLocaleString('ar-EG')+' — '+govs.length.toLocaleString('ar-EG')+' محافظة';
-refreshAreas();
 render(true);
 }
 $('retry').onclick=loadData;
