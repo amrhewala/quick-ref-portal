@@ -211,7 +211,7 @@ html[data-theme="dark"] .credit{color:#c4b5fd}
       <div class="rf-field"><span class="rf-label">الشبكة</span><div class="rf-static" id="rfNet"></div></div>
       <div class="rf-field"><span class="rf-label">مقدم الخدمة</span><div class="rf-static" id="rfProv"></div></div>
       <div class="rf-geo2">
-        <div class="rf-field"><span class="rf-label">المحافظة</span><div class="rf-static" id="rfGov"></div></div>
+        <div class="rf-field"><span class="rf-label">المحافظة <span class="req" id="rfGovReq" style="display:none">*</span></span><div class="rf-static" id="rfGov"></div><select class="rf-input" id="rfGovSel" style="display:none"><option value="" disabled selected>اختر المحافظة</option><option>القاهرة</option><option>الجيزة</option><option>الإسكندرية</option><option>أسيوط</option><option>بني سويف</option><option>البحيرة</option><option>البحر الأحمر</option><option>شمال سيناء</option><option>جنوب سيناء</option><option>الإسماعيلية</option><option>الوادي الجديد</option><option>كفر الشيخ</option><option>الأقصر</option><option>الفيوم</option><option>مرسى مطروح</option><option>الدقهلية</option><option>السويس</option><option>الشرقية</option><option>القليوبية</option><option>المنوفية</option><option>الغربية</option><option>سوهاج</option><option>المنيا</option><option>دمياط</option><option>قنا</option><option>بورسعيد</option><option>أسوان</option></select></div>
         <div class="rf-field"><span class="rf-label">المنطقة</span><div class="rf-static" id="rfArea"></div></div>
       </div>
       <div class="rf-field"><span class="rf-label">حالة التعاقد <span class="req">*</span></span>
@@ -273,7 +273,12 @@ function openReport(d){
   $('rptForm').reset();
   $('rfNet').textContent = NET_LABEL;
   $('rfProv').textContent = d.n || '';
-  $('rfGov').textContent = d.g || '—';
+  const govKnown = !!(d.g || '').trim();
+  $('rfGov').textContent = govKnown ? d.g : '—';
+  $('rfGov').style.display = govKnown ? '' : 'none';
+  $('rfGovSel').style.display = govKnown ? 'none' : '';
+  $('rfGovReq').style.display = govKnown ? 'none' : '';
+  $('rfGovSel').selectedIndex = 0;
   $('rfArea').textContent = d.r || '—';
   $('rfErr').style.display = 'none';
   $('rptDone').style.display = 'none';
@@ -507,13 +512,14 @@ $('rptForm').addEventListener('submit', e=>{
   e.preventDefault();
   const st = document.querySelector('input[name="rstatus"]:checked');
   const nm = $('rfName').value.trim(), cd = $('rfCode').value.trim(), err = $('rfErr');
-  if(!st || !nm || !cd){ err.textContent = 'من فضلك أكمل الحقول المطلوبة: حالة التعاقد، اسم الزميل، كود الزميل.'; err.style.display = 'block'; return; }
+  const gv = ((rptData && rptData.g) || '').trim() || $('rfGovSel').value;
+  if(!st || !nm || !cd || !gv){ err.textContent = 'من فضلك أكمل الحقول المطلوبة: حالة التعاقد، اسم الزميل، كود الزميل' + ($('rfGovSel').style.display !== 'none' ? '، المحافظة' : '') + '.'; err.style.display = 'block'; return; }
   err.style.display = 'none';
   const btn = $('rptSubmit'); btn.disabled = true; btn.textContent = 'جاري الإرسال…';
   const body = new URLSearchParams();
   body.append(REPORT_ENTRIES.net, NET_LABEL);
   body.append(REPORT_ENTRIES.prov, (rptData && rptData.n) || '');
-  body.append(REPORT_ENTRIES.gov, (rptData && rptData.g) || '');
+  body.append(REPORT_ENTRIES.gov, gv);
   body.append(REPORT_ENTRIES.area, (rptData && rptData.r) || '');
   body.append(REPORT_ENTRIES.status, st.value);
   body.append(REPORT_ENTRIES.name, nm);
