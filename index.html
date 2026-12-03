@@ -345,7 +345,7 @@ govs.forEach(g=>{ const o=document.createElement('option'); o.value=g; o.textCon
 types.forEach(t=>{ const o=document.createElement('option'); o.value=t; o.textContent=t; $('ftype').appendChild(o); });
 
 const chipsEl = $('chips');
-const mkChip = (label,val)=>{ const b=document.createElement('button'); b.className='chip'; b.textContent=label; b.dataset.val=val; b.onclick=()=>{ if(!b.disabled) setType(val); }; chipsEl.appendChild(b); };
+const mkChip = (label,val)=>{ const b=document.createElement('button'); b.className='chip'; b.textContent=label; b.dataset.label=label; b.dataset.val=val; b.onclick=()=>{ if(!b.disabled) setType(val); }; chipsEl.appendChild(b); };
 mkChip('الكل','');
 types.forEach(t=>mkChip(t,t));
 
@@ -384,7 +384,8 @@ function updateAvailability(){
   const ct = {}; poolFor({t:1}).forEach(d=>{ ct[d.t]=(ct[d.t]||0)+1; });
   [...$('ftype').options].forEach(o=>{ if(o.value) o.disabled = !ct[o.value]; });
   if($('ftype').value && !ct[$('ftype').value]) $('ftype').value = '';
-  [...chipsEl.children].forEach(c=>{ const v = c.dataset.val || ''; c.disabled = !!(v && !ct[v]); });
+  const ctAll = Object.values(ct).reduce((s,n)=>s+n,0);
+  [...chipsEl.children].forEach(c=>{ const v = c.dataset.val || ''; c.disabled = !!(v && !ct[v]); const n = v ? (ct[v]||0) : ctAll; c.textContent = c.dataset.label + ' (' + n.toLocaleString('ar-EG') + ')'; });
 }
 function refreshSub(keep){
   const prev = keep ? subSpec : '';
