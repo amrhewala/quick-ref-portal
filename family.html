@@ -45,7 +45,7 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:0
 .iconBtn:hover{transform:rotate(15deg) scale(1.08)}
 .gafi{display:block; width:56px; height:56px; border-radius:50%; background:#fff; border:2.5px solid rgba(255,255,255,.92); box-shadow:0 8px 20px rgba(0,0,0,.22); margin:0 auto 14px; animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
 .wrap{max-width:880px; margin:0 auto; padding:0 12px; position:relative; z-index:1}
-.searchcard{background:var(--card); border:1px solid var(--line); border-radius:22px; box-shadow:var(--shadow-h); margin:-46px auto 0; padding:16px; position:sticky; top:0; z-index:40; max-width:846px;
+.searchcard{background:var(--card); border:1px solid var(--line); border-radius:22px; box-shadow:var(--shadow-h); margin:-46px auto 0; padding:16px; position:relative; z-index:5; max-width:846px;
   animation:pop .55s .2s cubic-bezier(.2,.9,.25,1.2) both; transition:background .35s}
 @keyframes pop{from{opacity:0; transform:translateY(22px) scale(.97)}to{opacity:1; transform:none}}
 .searchrow{position:relative}
@@ -59,6 +59,8 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:0
 .filters select{flex:1; min-width:118px; border:1.5px solid var(--line); border-radius:13px; padding:11px 12px; font-size:14px; font-family:inherit; background:var(--selbg); color:var(--ink); outline:none; cursor:pointer; transition:border-color .2s, box-shadow .2s}
 .filters select:focus{border-color:var(--p2); box-shadow:0 0 0 3px rgba(139,92,246,.18)}
 .chips{display:flex; gap:7px; margin-top:12px; overflow-x:auto; padding:2px 2px 6px; scrollbar-width:thin}
+.stickybar{position:sticky; top:0; z-index:40; background:var(--bg); max-width:878px; margin:6px auto 0; padding:8px 14px 6px; transition:background .35s}
+.stickybar .chips{margin-top:0}
 .subrow{display:none; align-items:center; gap:8px; margin-top:10px}
 .sublabel{font-size:12.5px; font-weight:700; color:var(--mut); white-space:nowrap}
 .subrow .chips{margin-top:0; flex:1}
@@ -144,6 +146,8 @@ html[data-theme="dark"] .credit{color:#c4b5fd}
       <select id="farea"><option value="">كل المناطق</option></select>
       <select id="ftype"><option value="">كل الأنواع</option></select>
     </div>
+  </div>
+  <div class="stickybar">
     <div class="chips" id="chips"></div>
     <div class="subrow" id="subrow"><span class="sublabel">التخصص:</span><div class="chips" id="subchips"></div></div>
   </div>
