@@ -531,6 +531,7 @@ $('rptForm').addEventListener('submit', e=>{
 });
 $('rptOverlay').addEventListener('click', e=>{ if(e.target.id==='rptOverlay') closeReport(); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeReport(); });
+try{ new Image().src = EXEC_URL+'?ping='+NETKEY+'&_='+Date.now(); }catch(e){}
 loadData();
 </script>
 </body>
