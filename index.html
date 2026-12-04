@@ -171,6 +171,21 @@ html[data-theme="dark"] .credit{color:#5eead4}
 .ico:hover{transform:scale(1.08)}
 .ico.wa{background:rgba(37,211,102,.13); border:1.5px solid rgba(22,163,74,.45)}
 .ico.ml{background:rgba(37,99,235,.09); border:1.5px solid rgba(37,99,235,.4)}
+.c-rate{display:inline-flex;align-items:center;gap:5px;margin:3px 0 2px;font-size:12.5px;font-weight:800;color:#92400e;background:rgba(245,158,11,.13);border:1px solid rgba(245,158,11,.38);border-radius:999px;padding:3px 11px}
+.c-rate small{font-weight:600;color:var(--mut);font-size:11px}
+.c-norate{display:inline-block;margin:3px 0 2px;font-size:11.5px;color:var(--mut);border:1px dashed var(--line);border-radius:999px;padding:2px 10px}
+.maplink{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:700;font-size:13px;color:#1d4ed8;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.3);border-radius:12px;padding:8px 12px}
+html[data-theme="dark"] .c-rate{color:#fbbf24}
+html[data-theme="dark"] .maplink{color:#93c5fd}
+.rt-ov{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:80;padding:16px}.rt-ov.open{display:flex}
+.rt-box{position:relative;background:var(--card);color:var(--ink);border-radius:20px;padding:20px 18px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.rt-box h3{font-size:17px;margin-bottom:4px}.rt-name{font-size:13px;color:var(--mut);margin-bottom:12px}.rt-x{position:absolute;top:10px;left:12px;border:0;background:none;font-size:24px;color:var(--mut);cursor:pointer}
+.rt-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 0;font-weight:700;font-size:13.5px}
+.stars{display:flex;gap:2px;direction:ltr}.stars button{border:0;background:none;font-size:26px;line-height:1;color:#cbd5e1;cursor:pointer;padding:0 1px}.stars button.on{color:#f59e0b}
+.rt-box textarea{width:100%;min-height:64px;margin-top:8px;border:1.5px solid var(--line);border-radius:12px;padding:9px;font:inherit;background:var(--selbg);color:var(--ink)}
+.rt-send{width:100%;margin-top:10px;padding:11px;border:0;border-radius:13px;font:inherit;font-weight:800;color:#fff;background:linear-gradient(135deg,#0f766e,#14b8a6);cursor:pointer}.rt-msg{margin-top:8px;font-size:12.5px;color:var(--mut);line-height:1.6}
+.rt-in input{width:58%;border:1.5px solid var(--line);border-radius:11px;padding:8px 10px;font:inherit;background:var(--selbg);color:var(--ink)}
+.rate-btn{margin-inline-start:8px}
 </style>
 </head>
 <body>
@@ -210,6 +225,12 @@ html[data-theme="dark"] .credit{color:#5eead4}
   <div class="empty" id="empty">لا توجد نتائج مطابقة — جرّب كلمة أبسط أو امسح الفلاتر</div>
   <button id="more" style="display:none">عرض المزيد</button>
 </div>
+<div id="rtOverlay" class="rt-ov"><div class="rt-box"><button id="rtClose" type="button" class="rt-x">×</button><h3>قيّم مقدم الخدمة</h3><div id="rtName" class="rt-name"></div>
+<div class="rt-row"><span>تقييمك للمكان</span><div class="stars" data-k="place"><button type="button" data-v="1">★</button><button type="button" data-v="2">★</button><button type="button" data-v="3">★</button><button type="button" data-v="4">★</button><button type="button" data-v="5">★</button></div></div>
+<div class="rt-row rt-in"><span>اسم الزميل *</span><input id="rtNm" type="text" placeholder="اكتب اسمك"></div>
+<div class="rt-row rt-in"><span>كود الموظف *</span><input id="rtCd" type="text" inputmode="numeric" placeholder="اكتب كودك"></div>
+<textarea id="rtTxt" maxlength="400" placeholder="تعليقك (اختياري). يظهر في تقرير شهري إلى إدارة الرعاية الصحية"></textarea>
+<button id="rtSend" type="button" class="rt-send">إرسال التقييم</button><div id="rtMsg" class="rt-msg"></div></div></div>
 <div id="rptOverlay">
   <div id="rptBox">
     <div id="rptHead"><span>الإبلاغ عن حالة تعاقد مقدم خدمة</span><button id="rptClose" title="إغلاق">✕</button></div>
@@ -257,6 +278,7 @@ const SHOW_STATUS = false; // حالة التفعيل محفوظة في البي
 const GOV_MAP = {"القاهرة": "القاهرة", "القاهره": "القاهرة", "الجيزة": "الجيزة", "الجيزه": "الجيزة", "الاسكندرية": "الإسكندرية", "الإسكندرية": "الإسكندرية", "الاسكندريه": "الإسكندرية", "اسيوط": "أسيوط", "أسيوط": "أسيوط", "بنى سويف": "بني سويف", "بني سويف": "بني سويف", "البحيرة": "البحيرة", "البحيره": "البحيرة", "البحر الاحمر": "البحر الأحمر", "البحر الأحمر": "البحر الأحمر", "الغردقة": "البحر الأحمر", "شمال سينا": "شمال سيناء", "شمال سيناء": "شمال سيناء", "شمال شيناء": "شمال سيناء", "جنوب سينا": "جنوب سيناء", "جنوب سيناء": "جنوب سيناء", "الاسماعيلية": "الإسماعيلية", "الاسماعلية": "الإسماعيلية", "الوادى الجديد": "الوادي الجديد", "الوادي الجديد": "الوادي الجديد", "كفر الشيخ": "كفر الشيخ", "كفرالشيخ": "كفر الشيخ", "الاقصر": "الأقصر", "الأقصر": "الأقصر", "القيوم": "الفيوم", "الفيوم": "الفيوم", "مطروح": "مرسى مطروح", "مرسى مطروح": "مرسى مطروح", "الساحل الشمالي": "مرسى مطروح", "المنصورة": "الدقهلية", "قليوبية": "القليوبية", "السويس": "السويس", "الشرقية": "الشرقية", "القليوبية": "القليوبية", "المنوفية": "المنوفية", "الغربية": "الغربية", "الدقهلية": "الدقهلية", "سوهاج": "سوهاج", "المنيا": "المنيا", "دمياط": "دمياط", "قنا": "قنا", "بورسعيد": "بورسعيد", "اسوان": "أسوان"};
 const TYPE_MAP = {"مستشفيات": "مستشفيات", "مستشفى": "مستشفيات", "تحاليل": "معامل تحاليل", "معامل تحاليل": "معامل تحاليل", "مراكز متخصصة": "مراكز متخصصة", "مركز متخصص": "مراكز متخصصة", "عيادات متخصصة": "عيادات متخصصة", "عيادات تخصصية": "عيادات متخصصة", "صيدليات": "صيدليات", "اطباء": "أطباء", "اشعة": "أشعة", "مراكز اشعة": "أشعة", "بصريات": "بصريات", "علاج طبيعي": "علاج طبيعي", "رمد": "رمد"};
 let DATA = [];
+const ENRICH_LIST = [{"k": "مركز أجيال - لطب الأطفال وحديثى الولادة ( د. وليد عبد المولي )|السلام 1 - ش عثمان بن عفان امام مسجد الحبيب", "lab": "none"}, {"k": "مستشفى عين الحياة|5 ش الفردوس - بجوار حي السويس", "lab": "verified", "r": "3.4", "c": "76", "la": 29.9644043, "lo": 32.5603756, "ph": "01273256444"}, {"k": "معامل البرج|363 ش 23 يوليو", "lab": "verified", "r": "2.8", "c": "30", "la": 29.965313, "lo": 32.555563, "ph": "01117772917", "web": "https://alborglab.com/"}, {"k": "مركز الحياة للعلاج الطبيعي - د. أحمد السيد جيد|الفرع الثانى: السويس- الملاحة القديمة بجوار محل النصر للملابس امام صيدلية على عثمان", "lab": "verified", "la": 30.2838768, "lo": 32.3667882}, {"k": "مستشفى المبرة|324 شارع الجيش- بجوار ميزة سكان-السويس", "lab": "verified", "r": "3.0", "c": "4", "la": 29.9660271, "lo": 32.5543606, "ph": "01013389491"}, {"k": "معامل المختبر ( مؤمنة كامل ) ( السويس 1 )|300 ش الجيش متفرع من ميدان الخضر - أمام سوبر ماركت الرخاوي", "lab": "verified", "r": "3.0", "c": "14", "la": 29.9645662, "lo": 32.5566518}, {"k": "معامل المختبر ( مؤمنة كامل ) ( السويس 2 )|14 ش أحمد عرابي - الدور 1 - شقة رقم 1 - حي الأربعين", "lab": "verified", "r": "4.3", "c": "3", "la": 29.9727875, "lo": 32.5481181}, {"k": "معامل الشمس|362 تنظيم ش الجيش - برج بلال", "lab": "verified", "web": "http://alshams-labs.com/ar/suez-1", "mail": "info@alshams-labs.com"}, {"k": "معامل الشمس|مستشفى عين الحياة_حي الأربعيني_السويس", "lab": "probable"}, {"k": "مركز اليوسف للأشعة|8 ش خالد بن الوليد", "lab": "verified", "r": "3.3", "c": "86", "la": 29.9683771, "lo": 32.5499345, "ph": "0623475768 - 01289333900", "web": "https://alyoussef-rc.com/"}, {"k": "معامل ألفا لاب|407 ش 23 يوليو السويس - اعلى كنتاكي", "lab": "probable"}, {"k": "معامل ألفا لاب|343 شارع 23 يوليو ( الجيش ) أعلى البنك الاهلى", "lab": "verified", "r": "4.7", "c": "23", "la": 29.9705166, "lo": 32.5512215}, {"k": "مستشفى براعم|الفرز - الأربعين - بجوار المستشفى العام", "lab": "verified", "r": "3.4", "c": "22", "la": 29.9971774, "lo": 32.4901617}, {"k": "مستشفى براعم|السلام 2 - بجوار المستشفى العسكري", "lab": "verified", "r": "3.4", "c": "22", "la": 29.9971774, "lo": 32.4901617, "ph": "01011117976"}, {"k": "معامل بيو لاب ( د. محمد أحمد زكي )|106 ش أحمد عرابي - برج الأطباء - أمام استوديو الدمراني", "lab": "none"}, {"k": "معامل بيو لاب ( د. محمد أحمد زكي )|24 ش أحمد عرابي - بجوار مسجد السيد البدوي", "lab": "none"}, {"k": "معامل بيو لاب ( د. محمد أحمد زكي )|الجناين - العمدة - أمام مدرسة الشهيد - سعيد البشتالي", "lab": "verified", "ph": "01061008664"}, {"k": "معامل بيو لاب ( د. محمد أحمد زكي )|الجناين - كبريت المفارق", "lab": "none"}, {"k": "معامل بيو لاب ( د. محمد أحمد زكي )|أول السور - أعلى جمعية جهينة - حي الأربعين", "lab": "none"}, {"k": "معامل بيو لاب ( د. محمد أحمد زكي )|برج بلير - ش سعد زغلول", "lab": "none"}, {"k": "مستشفى القنال الدولي|419 ش الجيش - برج الدوشي - أمام بنك الإسكندرية", "lab": "verified", "r": "2.9", "c": "10", "la": 29.9716392, "lo": 32.550372}, {"k": "مركز كيور للعلاج الطبيعي|45 ش عدلي يكن - خلف بريد السويس", "lab": "verified", "r": "3.4", "c": "13", "la": 29.9666659, "lo": 32.5560995}, {"k": "مستشفى دار الشفاء|106 شارع أحمد عرابى-الأربعين-بجوار الحياة سكان-السويس", "lab": "verified", "r": "3.4", "c": "11", "la": 29.9756364, "lo": 32.5453599, "ph": "01212339368"}, {"k": "عيادات داوي|378 شارع القاش ، فوق ماكدونالدز ، السويس", "lab": "verified", "r": "4.6", "c": "31", "la": 29.9717846, "lo": 32.5498648, "ph": "00216850"}, {"k": "عيادة أسنان دكتور عبد الرحمن بدوى|شارع إبراهيم نافع - السلام 2- السويس", "lab": "none"}, {"k": "عيادة أسنان دكتور عبد الرحمن بدوى|شارع الجيش-أمام التوحيد و النور - اعلى ابو النجا -الاربعين", "lab": "verified", "r": "4.5", "c": "41", "la": 29.9772265, "lo": 32.5455693}, {"k": "عيادة أسنان دكتور عبد الرحمن بدوى|برج أم القرى - اعلى الهادى مول - ابراج السحاب - فيصل - السويس", "lab": "verified", "r": "4.9", "c": "59", "la": 29.9860842, "lo": 32.5173572}, {"k": "د أحمد يوسف|13 شارع راشد من شارع أحمد عرابى- الأربعيين - الدور الثالث- السويس", "lab": "verified", "r": "5.0", "c": "1", "la": 29.9639464, "lo": 32.5576198, "ph": "01070236201"}, {"k": "عيادة د جون ممتاز|2 حارة الصقلى من شارع أحمد عرابى- الأربعين- السويس", "lab": "probable"}, {"k": "صيدلية د ميلاد جرجس|عقار رقم 42- برج أم القرى-شارع فيصل-السويس", "lab": "verified", "r": "4.8", "c": "4", "la": 29.9861282, "lo": 32.5172993}, {"k": "صيدلية د محمد بدوى|7 شارع أحمد عبده-أمام مستودع الأنابيب-الأربعين-السويس", "lab": "verified", "la": 29.9685481, "lo": 32.5295471, "ph": "01014014666"}, {"k": "د محمد خالد صالح|الفرز-أمام مركز البحوث-أمام اسعاف السويس", "lab": "verified", "r": "5.0", "c": "2", "la": 29.9670474, "lo": 32.5440102}, {"k": "صيدلية رامى و فادى|21 شارع المحروسة-الأربعين-السويس", "lab": "verified", "r": "3.9", "c": "24", "la": 29.9652322, "lo": 32.5380599}, {"k": "عيادة دكتور احمد بدوي|11 ش الورشة بجوار فرن النواوي بالسويس", "lab": "verified", "r": "4.6", "c": "7", "la": 29.9653228, "lo": 32.5557374}, {"k": "عيادة دكتور ادورد يوسف جبرائيل|ش الخمسين - الشطر 13 - زهراء المعادى", "lab": "none"}, {"k": "د. إيناس عزام|شارع الأربعين 128 شارع عرابى السويس", "lab": "none"}, {"k": "عيادة دكتور غريب جلال محمد|ميدان الأربعين بجوار مستشفي المواساه - السويس", "lab": "probable"}, {"k": "عيادة دكتورة هبة سعيد سعد|شارع احمد عرابي - برج عرابي - الدور الثالث - أعلي السلام مول - السويس", "lab": "none"}, {"k": "د. محمود بشير الهادي ( مركز الهادي كلينك للاسنان)|السلام 1 ـ عمارة الهادي ـ أمام أسواق بدر - بجوار صيدلة لمياء بشير", "lab": "verified", "r": "4.4", "c": "54", "la": 30.001537, "lo": 32.4865043}, {"k": "د. محمود بشير الهادي ( مركز الهادي كلينك للاسنان)|الغريب ،اول شارع الخضر بجوار مكتبة الطلبه ،الدور الارضي", "lab": "none"}, {"k": "د. محمد أحمد دسوقي|4 ميدان الإسعاف - عمارة الزهراء", "lab": "verified", "r": "5.0", "c": "4", "la": 29.972457, "lo": 32.5482048}, {"k": "د. محمد البديوى|شارع أحمد عرابى أمام كشرى عبادى - السويس", "lab": "probable"}, {"k": "د. محمد فهمي عبد الواحد|ميدان الترعة - عمارة عبادي", "lab": "none"}, {"k": "عيادة دكتور محمد رضوان|5 برج التوفيق بجوار السلام مول - ش احمد عرابى - الاربعين -", "lab": "none"}, {"k": "صيدليات د محمد سنارى|بجوار مطعم الشبراوى أمام هايبر بدر - السلام 1", "lab": "verified", "r": "4.7", "c": "3", "la": 30.0024683, "lo": 32.4861012}, {"k": "صيدليات د محمد سنارى|بجوار الجامعة خلف الجامع الكبير - السلام 1", "lab": "verified", "r": "4.7", "c": "3", "la": 30.0024683, "lo": 32.4861012}, {"k": "صيدليات د محمد سنارى|الملاحه بجوار مستشفى ابن سينا امام فودافون", "lab": "verified", "la": 29.9647899, "lo": 32.5408908}, {"k": "عيادة دكتور طارق السيد احمد|ميدان الترعة - شارع احمد عرابى - امام كشرى عبادى - السويس", "lab": "none"}, {"k": "د. وليد عبد المولى محمد ربيع|السويس الاربعين شارع الجيش أمام مونجيني للحلويات وبجانب سيد عوض للموبايلات", "lab": "probable"}, {"k": "عيادة دكتور ياسر الحريري|12 ش عدلي يكن -متفرع من ش الجيش السويس", "lab": "none"}, {"k": "د. عبد الله المهدى|شارع راشد متفرع من أحمد عرابى", "lab": "none"}, {"k": "المركز المصري لغسيل الكلي|7تقسيم المحروسة - برج النوبى - الملاحة الجديدة - بجوار مستشفى قناة السويس - السويس", "lab": "verified", "la": 29.966369, "lo": 32.5407942, "ph": "0623433099"}, {"k": "مركزالمصرية للعلاج الطبيعي والتأهيل ( فيزيو مصر )|9 ش الشهداء امام البوابة الرئيسية لنادي الشرطة - الدور الأرضي", "lab": "none"}, {"k": "صيدلية العبد|6 شارع الفردوس - الغريب-السويس", "lab": "verified", "la": 29.9644041, "lo": 32.5603753}, {"k": "صيدلية العبد ( فرع السويس)|٣ ش عبد الخالق ثروت", "lab": "verified", "r": "3.8", "c": "5", "la": 29.9665749, "lo": 32.5509025, "ph": "01228094962"}, {"k": "مركز البوهى للأشعة|عقار 3 شارع الشهداء -السويس", "lab": "verified", "r": "4.2", "c": "45", "la": 29.9638737, "lo": 32.5539534, "ph": "0623473304"}, {"k": "صيدليات العزبى|مجمع خدمات ماستر السخنة-بحرم طريق العين السخنة-قبل بوابة السخنة", "lab": "none"}, {"k": "صيدليات العزبى|صيدلية الاسعاف -ميدان الاسعاف –خلف مبنى الاسعاف-السويس", "lab": "probable"}, {"k": "صيدليات العزبى|ش الجلاء - جمعية اسوان", "lab": "probable"}, {"k": "صيدليات العزبى|S1 , S2 بجوار سوبر ماركت سعودي قرية بياسيرا السخنة طريق القاهرة - الغردقة", "lab": "none"}, {"k": "صيدليات العزبى|4 شارع الجاسر - امام قرية الحجاج - الملاحه - السويس", "lab": "probable"}, {"k": "صيدليات العزبى|شارع ابراهيم نافع 15أ مربع رقم 1 مدينة النور عتاقة السويس السلام 2- محافظة السويس", "lab": "probable"}, {"k": "صيدليات العزبى|شارع عثمان بن عفان -قطعه 24 حوض 89 السلام 1 السويس", "lab": "probable"}, {"k": "صيدلية الفؤاد|1 ش مدرسة هلال متفرع من ش أحمد عرابي - أمام مجوهرات الهدي", "lab": "none"}, {"k": "مستشفى الغريب(عزل) ( الشركة المصرية للخدمات الطبية)|منطقة الغريب-السويس", "lab": "none"}, {"k": "مركز الحياة للأشعة|1 ش مظلوم متفرع من ش أحمد عرابي - بجوار مستشفى دار الشفا - حي الأربعين", "lab": "probable"}, {"k": "صيدلية الحرية|32 ش الشهداء", "lab": "verified", "r": "4.3", "c": "39", "la": 29.9655877, "lo": 32.5512853, "ph": "01551688055"}, {"k": "صيدلية الحرية|اول شارع بعد سور الجامعة من ناحية المستقبل - ش 6 الخدمات قطعة 480 حوض 9", "lab": "verified", "r": "4.3", "c": "39", "la": 29.9655877, "lo": 32.5512853}, {"k": "مركز الصفوة للعلاج الطبيعي|8 ش البرقي متفرع من ش الجيش - حي زرب", "lab": "verified", "r": "1.0", "c": "2", "la": 29.9918748, "lo": 32.4943132}, {"k": "صيدلية عماد ( د.هدى عارف)|بجوار دار المعارف و السرساوى- حى الطائف- السويس", "lab": "none"}, {"k": "عيادات جلورى للأسنان|أعلى ماكدونالدز -شارع الجيش-السويس", "lab": "verified", "r": "4.5", "c": "23", "la": 29.9716752, "lo": 32.5499174}, {"k": "مركز جراند أوبتكيان للبصريات|23 ش 23 يوليو - أمام قسم الأربعين", "lab": "probable"}, {"k": "مركز جراند أوبتكيان للبصريات|322 ش الجيش - أمام دار المناسبات", "lab": "probable"}, {"k": "مستشفى إبن سينا الدولي|8 ش السكة الحديد - الملاحة - أمام سوبر ماركت التوحيد", "lab": "verified", "r": "2.4", "c": "23", "la": 29.9651871, "lo": 32.5412468}, {"k": "صيدلية دكتور خالد جمال|جبالية الفار - الهويس - الجناين", "lab": "verified", "r": "4.1", "c": "19", "la": 29.9785664, "lo": 32.5425365}, {"k": "صيدلية دكتور خالد جمال|منشية الرجولة - الهويس - الجناين", "lab": "verified", "la": 30.0302413, "lo": 32.5614984, "ph": "01029983308"}, {"k": "صيدلية دكتور خالد جمال|قرية عامر - الجناين", "lab": "verified", "la": 30.0302413, "lo": 32.5614984}, {"k": "معامل مكة|برج الأطباء", "lab": "probable"}, {"k": "معامل مكة|ش الأربعين - بجوار بنك الإسكندرية", "lab": "probable"}, {"k": "معامل مكة|ش الوحدة الصحية - أمام نقطة الإسعاف", "lab": "probable"}, {"k": "مركز ميزة سكان للاشعة|123 ش الحجاز - مصر الجديدة", "lab": "verified", "r": "3.8", "c": "109", "la": 29.9641368, "lo": 32.5394322}, {"k": "معامل ميترا|شارع 23 يوليو ع 405 بجوار كنتاكي الدور الاول علوى بجوار كنتاكى", "lab": "verified", "r": "4.2", "c": "5", "la": 29.9703652, "lo": 32.5511007}, {"k": "صيدليات مصر|منتزه بدر 2 الترفيهي - الصباح", "lab": "none"}, {"k": "صيدليات مصر|محافظه السويس شارع الشهداء عمارة رقم 2 امام مركز البوهى للاشعه وبيتزا هت", "lab": "probable"}, {"k": "مركز النور للبصريات|ميدان الترعة - حي الأربعين", "lab": "probable"}, {"k": "صيدليات اورانج|قطعة 1046 - ش عمر بن الخطاب (خالد بن الوليد) - السلام 1 - السويس", "lab": "none"}, {"k": "مركز روضة تل القلزم للغسيل الكلوى|ش التوفيقية - حي الفردوس", "lab": "probable"}, {"k": "مستشفى روضة تل قلزم|ش التوفيقية - مدينة الفردوس", "lab": "probable"}, {"k": "معامل رويال لاب|120 ش أحمد عرابي - برج التوفيق - ميدان الأربعين - الدور 5", "lab": "verified", "r": "3.3", "c": "6", "la": 29.9727566, "lo": 32.5480915, "ph": "01066133055"}, {"k": "سمايل & شاين ( د. نسرين المصرى )|شارع المحروسة الجديدة - برج بشرى - شقة بالدور الاول -الملاحة", "lab": "probable"}, {"k": "العيادة التخصصية ( دكتورة ياسمين الناظر - دكتور سامح الناظر )|9ش الجلاء امام صيدلية العزبى - السويس -متفرع من ش الجيش بجوار المحافظة", "lab": "none"}, {"k": "مستشفى قناة السويس التخصصي|الملاحة الجديدة - المحروسة", "lab": "verified", "r": "2.9", "c": "97", "la": 29.966233, "lo": 32.5402069, "ph": "01070577972"}, {"k": "المركز المصري للعلاج الطبيعي - د. عادل ذكريا|برج البطل - ش الجيش الرئيسي - بجوار مستشفى عباد الرحمن", "lab": "verified", "r": "4.5", "c": "13", "la": 29.9778689, "lo": 32.5444635}, {"k": "صيدلية د محمد طلعت|7 شارع ناصر بجوار بنزينة العوايد", "lab": "verified", "r": "3.8", "c": "31", "la": 29.9868948, "lo": 32.5282016}, {"k": "صيدلية د محمد طلعت|تعاونيات اسبيكو المستطيل امام ضرائب اسبيكو و مسجد احد", "lab": "verified", "la": 30.0004833, "lo": 32.4891955, "ph": "01070050108"}, {"k": "صيدلية الصيرفي|الكيلو 30 طريق السويس الزعفرانه -قريه ساند بيتش", "lab": "verified", "r": "3.7", "c": "44", "la": 29.757317, "lo": 32.4013555, "ph": "01200209097"}, {"k": "صيدلية الصيرفي|كيلو 22 طريق السويس، الزعفرانة، سياج قرية ساند بيتش A - السويس", "lab": "verified", "r": "3.7", "c": "44", "la": 29.757317, "lo": 32.4013555}, {"k": "صيدليات العزبى|محل رقم 4 شمال المول -الدور الارضي-قطعه 1مكرر ش ناصر حوض اليهودية- نمرة 6-حى فيصل -السويس", "lab": "probable"}, {"k": "دكتور أحمد محمد عامر|شارع مقله الاخلاص من شارع احمد عرابي برج حمدلله الدور الثاني اعلي كازيون -الاربعين-السويس", "lab": "none"}, {"k": "مركز الإيمان للاشعة|مركز د.سلوي حداد سابقاً – شارع خالد بن الوليد أمام نادي الشرطة", "lab": "verified", "r": "1.0", "c": "2", "la": 29.9677324, "lo": 32.5494647}, {"k": "صيدليات اورانج|محل رقم1 خلف مسجد فجر الاسلام -بتعاونيات القاهرة-السويس", "lab": "probable"}, {"k": "معامل الشروق|6 شارع سعد زغلول، برج بلير، الدور التاني - السويس", "lab": "verified", "r": "1.0", "c": "1", "la": 29.9669613, "lo": 32.553426}, {"k": "معامل الشروق (الأربعين) السويس|الاربعين : شارع احمد عرابى – عمارة الدقاق للمجوهرات بجوار جامع السيد البدوى", "lab": "verified", "r": "1.0", "c": "1", "la": 29.9669613, "lo": 32.553426}, {"k": "معامل الشروق (الغريب) السويس|الغريب : شارع الخضر – بعد الجاسر للمأكولات البحرية – بجوار الدالى للكاوتشات", "lab": "probable"}, {"k": "صيدليات نور|محل رقم 1 عقار رقم 4شارع اسوان البحري من شارع 23يوليو-السويس", "lab": "none"}, {"k": "صيدلية د.عمرو حمد|قطعة أرض رقم 263 جمعية منف، القبانون، عطاقة، السويس", "lab": "none"}, {"k": "مركز جولدن سكان للأشعة|32 شارع الساقلي، الأربعين، السويس", "lab": "probable"}];
 let REPORTS = {};
 let COMPANY = COMPANY_DEFAULT;
 function normalizeRows(rows){
@@ -344,7 +366,9 @@ const TYPE_ORDER = ['مستشفيات','مراكز متخصصة','مجمعات �
 const uniq = arr => [...new Set(arr)];
 const arSort = (a,b)=>a.localeCompare(b,'ar');
 const typeRank = t => { const i = TYPE_ORDER.indexOf(t); return i<0 ? 99 : i; };
-DATA.sort((a,b)=> typeRank(a.t)-typeRank(b.t) || arSort(a.g||'',b.g||'') || arSort(a.r||'',b.r||'') || arSort(a.n||'',b.n||''));
+const GOV_ORDER = ['القاهرة','الجيزة','القليوبية','المنوفية','الغربية','الشرقية','الفيوم','البحيرة','الدقهلية','الإسماعيلية','بني سويف','السويس','كفر الشيخ','دمياط','بورسعيد','شمال سيناء','الإسكندرية','المنيا','أسيوط','جنوب سيناء','مرسى مطروح','مطروح','البحر الأحمر','سوهاج','قنا','الوادي الجديد','الأقصر','أسوان'];
+const govRank = g => { const i = GOV_ORDER.indexOf(g); return i<0 ? 999 : i; };
+DATA.sort((a,b)=> govRank(a.g)-govRank(b.g) || typeRank(a.t)-typeRank(b.t) || arSort(a.r||'',b.r||'') || arSort(a.n||'',b.n||''));
 
 const govs = uniq(DATA.map(d=>d.g).filter(Boolean)).sort(arSort);
 const types = uniq(DATA.map(d=>d.t).filter(Boolean)).sort((a,b)=>TYPE_ORDER.indexOf(a)-TYPE_ORDER.indexOf(b));
@@ -444,12 +468,63 @@ const waMailHtml = d => {
   return x;
 };
 
+const ENRICH = {}; ENRICH_LIST.forEach(e=>{ ENRICH[e.k]=e; });
+const starSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
+const mapSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 21s7-5.6 7-11a7 7 0 10-14 0c0 5.4 7 11 7 11z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="2"/></svg>';
+const webSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.6 3.8 9s-1.3 6.6-3.8 9c-2.5-2.4-3.8-5.6-3.8-9S9.5 5.4 12 3z" stroke="currentColor" stroke-width="2"/></svg>';
+const vezSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 3l2.5 5.3 5.5.7-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.5-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+function enrichOf(d){ return ENRICH[(d.n||'').trim()+'|'+(d.a||'').trim()] || null; }
+
+const AVG = {}; // متوسطات التقييم المعتمدة فقط — تُحمّل من نقطة الاستقبال
+function loadRatings(){
+  const cb='__rtCb'+Math.random().toString(36).slice(2,10);
+  window[cb]=function(payload){
+    try{delete window[cb];}catch(e){window[cb]=undefined;}
+    if(payload && payload.ok && payload.ratings){ Object.keys(payload.ratings).forEach(k=>{ AVG[k]=payload.ratings[k]; }); }
+    render(true);
+  };
+  const s=document.createElement('script');
+  s.src=EXEC_URL+'?action=ratings&net='+NETKEY+'&callback='+cb;
+  s.onerror=function(){ try{delete window[cb];}catch(e){window[cb]=undefined;} };
+  document.head.appendChild(s);
+}
+let rateD=null, rateVals={place:0};
+function openRate(d){ rateD=d; rateVals={place:0}; $('rtName').textContent=d.n||''; $('rtMsg').textContent=''; $('rtTxt').value=''; try{ $('rtNm').value=localStorage.getItem('rt-nm')||''; $('rtCd').value=localStorage.getItem('rt-cd')||''; }catch(e){} document.querySelectorAll('#rtOverlay .stars').forEach(s=>paintStars(s)); const btn=$('rtSend'); btn.disabled=false; btn.textContent='إرسال التقييم'; $('rtOverlay').classList.add('open'); }
+function paintStars(s){ const v=rateVals[s.dataset.k]; s.querySelectorAll('button').forEach((b,i)=>{ b.classList.toggle('on', i<v); }); }
+document.addEventListener('click', e=>{
+  const b=e.target.closest('#rtOverlay .stars button'); if(b){ const s=b.parentElement; rateVals[s.dataset.k]=Number(b.dataset.v); paintStars(s); }
+  if(e.target.id==='rtOverlay'||e.target.id==='rtClose') $('rtOverlay').classList.remove('open');
+  if(e.target.id==='rtSend'){
+    if(!rateVals.place||!$('rtNm').value.trim()||!$('rtCd').value.trim()){ $('rtMsg').textContent='أكمل الحقول المطلوبة: النجوم، الاسم، كود الموظف.'; return; }
+    const nm=$('rtNm').value.trim(), cd=$('rtCd').value.trim();
+    try{ localStorage.setItem('rt-nm', nm); localStorage.setItem('rt-cd', cd); }catch(err){}
+    const btn=$('rtSend'); btn.disabled=true; btn.textContent='جاري الإرسال…'; $('rtMsg').textContent='';
+    const cb='__rtS'+Math.random().toString(36).slice(2,10);
+    const to=setTimeout(()=>{ if(window[cb]) window[cb](null); }, 25000);
+    window[cb]=function(res){
+      clearTimeout(to);
+      try{delete window[cb];}catch(e){window[cb]=undefined;}
+      const sc=document.getElementById(cb); if(sc) sc.remove();
+      btn.disabled=false; btn.textContent='إرسال التقييم';
+      if(res && res.ok){ $('rtMsg').textContent='وصل تقييمك، شكراً لك. يظهر للزملاء بعد المراجعة.'; $('rtTxt').value=''; rateVals={place:0}; document.querySelectorAll('#rtOverlay .stars').forEach(s=>paintStars(s)); }
+      else if(res && res.err==='already'){ $('rtMsg').textContent='لقد قيّمت هذا المقدم من قبل في هذا الشهر. يمكنك تقييمه مرة أخرى الشهر القادم.'; }
+      else { $('rtMsg').textContent='تعذر الإرسال، تحقق من الاتصال بالإنترنت وحاول مرة أخرى.'; }
+    };
+    const qs='action=rate&net='+NETKEY+'&name='+encodeURIComponent(nm)+'&code='+encodeURIComponent(cd)+'&provider='+encodeURIComponent(((rateD&&rateD.n)||'').trim()+' | '+((rateD&&rateD.a)||'').trim())+'&stars='+rateVals.place+'&comment='+encodeURIComponent($('rtTxt').value.trim())+'&callback='+cb;
+    const sc=document.createElement('script'); sc.id=cb; sc.src=EXEC_URL+'?'+qs;
+    sc.onerror=function(){ if(window[cb]) window[cb](null); };
+    document.head.appendChild(sc);
+  }
+});
 function card(d, i){
   const el = document.createElement('div'); el.className='card';
   el.style.animationDelay = Math.min(i % PAGE, 14) * 0.03 + 's';
   let h = '<div class="c-top"><div class="c-name">'+esc(d.n)+'</div>';
   if(d.t) h += '<span class="badge '+badgeClass(d.t)+'">'+esc(d.t)+'</span>';
   h += '</div>';
+  const en = enrichOf(d);
+  const av = AVG[(d.n||'').trim()+' | '+(d.a||'').trim()];
+  if(av) h += '<div class="c-rate">'+starSvg+Number(av.avg).toLocaleString('ar-EG',{minimumFractionDigits:1})+' <small>('+Number(av.count).toLocaleString('ar-EG')+' تقييم من الزملاء)</small></div>';
   if(SHOW_STATUS && d.st) h += '<div class="c-inactive">'+esc(d.st)+'</div>';
   const ns=norm(d.s), nt=norm(d.t);
   if(d.s && ns!==nt && !(ns&&nt&&(ns.includes(nt)||nt.includes(ns))) && ns!==norm(d.n)) h += '<div class="c-spec">'+esc(d.s)+'</div>';
@@ -463,12 +538,18 @@ function card(d, i){
   if(d.pn && d.pn.length){
     h += '<div class="c-phones">';
     d.pn.slice(0,4).forEach(n=>{ h += '<a class="tel" href="tel:'+n+'">'+phoneSvg('#059669')+n+'</a>'; });
+    if(en && en.ph) h += '<a class="tel" href="tel:'+en.ph+'">'+phoneSvg('#2563eb')+en.ph+'</a>';
+    if(en && en.la) h += '<a class="maplink" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+en.la+','+en.lo+'">'+mapSvg+'الموقع على الخريطة</a>';
+    if(en && en.web) h += '<a class="maplink" target="_blank" rel="noopener" href="'+en.web+'">'+webSvg+'الموقع الإلكتروني</a>';
+    if(en && en.mail) h += '<a class="maplink" href="mailto:'+en.mail+'">'+mailSvg+en.mail+'</a>';
+    if(en && en.vez) h += '<a class="maplink" target="_blank" rel="noopener" href="'+en.vez+'">'+vezSvg+'صفحة فيزيتا</a>';
     h += waMailHtml(d);
     h += '</div>';
   } else if(d.p){ h += '<div class="c-addr">'+phoneSvg('#0f766e')+' '+esc(d.p)+'</div>'; const wm = waMailHtml(d); if(wm) h += '<div class="c-phones">'+wm+'</div>'; }
   h += '<button class="report" type="button" title="الإبلاغ عن مقدم الخدمة هذا"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M5 21V4m0 1h13l-2.5 3.5L18 12H5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>إبلاغ عن حالة التعاقد</button>';
   el.innerHTML = h;
   el.querySelector('.report').onclick = ()=>openReport(d);
+  const rb=document.createElement('button'); rb.type='button'; rb.className='report rate-btn'; rb.innerHTML=starSvg+' قيّم هذا المقدم'; rb.onclick=()=>openRate(d); el.querySelector('.report').after(rb);
   return el;
 }
 
@@ -513,6 +594,7 @@ $('coHero').textContent = COMPANY;
 $('coFoot').textContent = COMPANY;
 $('fstats').textContent = 'إجمالي مقدمي الخدمة: '+DATA.length.toLocaleString('ar-EG')+' — '+govs.length.toLocaleString('ar-EG')+' محافظة';
 render(true);
+loadRatings();
 }
 $('retry').onclick=loadData;
 $('rptClose').onclick = closeReport;
